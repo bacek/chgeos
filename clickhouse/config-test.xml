@@ -1,6 +1,7 @@
 <clickhouse>
     <allow_experimental_webassembly_udf>true</allow_experimental_webassembly_udf>
     <webassembly_udf_engine>wasmtime</webassembly_udf_engine>
+    <webassembly_udf_signals_based_traps>true</webassembly_udf_signals_based_traps>
     <tcp_port>19000</tcp_port>
     <http_port>18123</http_port>
    <path>__DATA_DIR__</path>
