@@ -472,13 +472,16 @@ def main():
 
     # Spill defaults to 0.5 * max_server_memory_usage (30G in config-test.xml),
     # so Q5 at ~21 GiB spills 1.8 GB to disk and loses ~3.5s to it. Pin the
-    # ratios off; the server budget still caps a runaway query.
+    # ratios off; the server budget still caps a runaway query. The join ratio
+    # is measured against the memory free at the time, so Q11 spilled its hash
+    # join in about half of its runs (17 s vs 30 s).
     def settings(*extra: str) -> str:
         parts = [
             "webassembly_udf_max_fuel=0",
             f"max_execution_time={timeout}",
             "max_bytes_ratio_before_external_group_by=0",
             "max_bytes_ratio_before_external_sort=0",
+            "max_bytes_ratio_before_external_join=0",
             "max_streams_for_file_reading=4",
             *extra,
         ]
