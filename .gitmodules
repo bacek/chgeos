@@ -15,4 +15,4 @@
 	url = https://github.com/bacek/tg.git
 [submodule "third-party/clickhouse-wasm-columnar"]
 	path = third-party/clickhouse-wasm-columnar
-	url = git@github.com:bacek/clickhouse-wasm-columnar.git
+	url = https://github.com/bacek/clickhouse-wasm-columnar.git
