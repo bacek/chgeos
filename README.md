@@ -17,16 +17,17 @@ This is a hobby project, written for fun.
 
 I do not say that it will never be useful.
 
-## Status (2026-10-05)
+## Status (2026-12-20)
 
 The project is mostly complete for its current scope.
 
 On the [SpatialBench](https://github.com/apache/sedona-spatialbench) suite, chgeos is the
-fastest engine on 10 of 12 queries at SF1, with one tie. At SF10 it is the fastest on 9 of 12
-queries, with two ties. The other engines are DuckDB 1.5.6, SedonaDB 0.4.1 and PyCanopy 0.4.1.
+fastest engine on 10 of 12 queries at SF1. At SF10 it is the fastest on 9 of 12 queries, with
+two ties. The other engines are DuckDB 1.5.6, SedonaDB 0.4.1 and PyCanopy 0.4.1.
 
-chgeos loses two queries. PyCanopy is faster on SF1 Q11 (cross-zone trips). DuckDB is faster on
-SF10 Q7 (detour ratio), because DuckDB reads points directly from the Parquet bytes, but chgeos
+chgeos loses three results. PyCanopy is faster on SF1 Q11 (cross-zone trips). DuckDB is a little
+faster on SF1 Q4 (zone distribution, 0.66 s against 0.71 s). DuckDB is also faster on SF10 Q7
+(detour ratio), because DuckDB reads points directly from the Parquet bytes, but chgeos
 parses each value. All 12 queries return the correct answers at both scales. See
 [BENCHMARK.md](BENCHMARK.md).
 

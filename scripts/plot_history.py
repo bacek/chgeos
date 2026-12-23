@@ -3,7 +3,8 @@
 
 One panel per query: speedup relative to the first measurement (log axis), SF1 and SF10
 as two lines. Each point is the
-last committed measurement of that day. Vertical lines mark the points where the
+last committed measurement of that day; uncommitted results in the working tree
+are added as the newest point. Vertical lines mark the points where the
 numbers stop being comparable (new machine, corrected queries, new data files).
 """
 
@@ -41,21 +42,28 @@ def git(*args: str) -> str:
                           capture_output=True, text=True).stdout
 
 
+def chgeos_times(data: dict) -> dict:
+    """Return {(scale, query): seconds} for the successful chgeos runs."""
+    times = {}
+    for run in data["results"]:
+        if run["engine"] != "chgeos":
+            continue
+        scale = int(float(run["scale_factor"]))
+        for r in run["results"]:
+            if r.get("status") == "success" and r.get("time_seconds") is not None:
+                times[(scale, r["query"])] = r["time_seconds"]
+    return times
+
+
 def load_snapshots() -> list[tuple[str, dict]]:
-    """Return [(date, {(scale, query): seconds})], last commit per day, oldest first."""
+    """Return [(date, {(scale, query): seconds})], last version per day, oldest first."""
     by_date: dict[str, dict] = {}
     for line in git("log", "--reverse", "--format=%h %ad", "--date=short", "--", RESULTS).splitlines():
         sha, date = line.split()
-        data = json.loads(git("show", f"{sha}:{RESULTS}"))
-        times = {}
-        for run in data["results"]:
-            if run["engine"] != "chgeos":
-                continue
-            scale = int(float(run["scale_factor"]))
-            for r in run["results"]:
-                if r.get("status") == "success" and r.get("time_seconds") is not None:
-                    times[(scale, r["query"])] = r["time_seconds"]
-        by_date[date] = times
+        by_date[date] = chgeos_times(json.loads(git("show", f"{sha}:{RESULTS}")))
+    if git("status", "--porcelain", "--", RESULTS):
+        data = json.loads((ROOT / RESULTS).read_text())
+        by_date[data["generated_at"]] = chgeos_times(data)
     return list(by_date.items())
 
 

@@ -1,6 +1,6 @@
 {
   "benchmark": "spatial-bench",
-  "generated_at": "2026-10-05",
+  "generated_at": "2026-12-20",
   "timeouts": {
     "chgeos": 120,
     "duckdb": 120,
@@ -15,62 +15,62 @@
         {
           "query": "q1",
           "status": "success",
-          "time_seconds": 0.048
+          "time_seconds": 0.05
         },
         {
           "query": "q2",
           "status": "success",
-          "time_seconds": 0.064
+          "time_seconds": 0.062
         },
         {
           "query": "q3",
           "status": "success",
-          "time_seconds": 0.056
+          "time_seconds": 0.047
         },
         {
           "query": "q4",
           "status": "success",
-          "time_seconds": 0.661
+          "time_seconds": 0.708
         },
         {
           "query": "q5",
           "status": "success",
-          "time_seconds": 0.38
+          "time_seconds": 0.369
         },
         {
           "query": "q6",
           "status": "success",
-          "time_seconds": 0.633
+          "time_seconds": 0.271
         },
         {
           "query": "q7",
           "status": "success",
-          "time_seconds": 0.131
+          "time_seconds": 0.12
         },
         {
           "query": "q8",
           "status": "success",
-          "time_seconds": 0.038
+          "time_seconds": 0.043
         },
         {
           "query": "q9",
           "status": "success",
-          "time_seconds": 0.016
+          "time_seconds": 0.017
         },
         {
           "query": "q10",
           "status": "success",
-          "time_seconds": 1.812
+          "time_seconds": 1.818
         },
         {
           "query": "q11",
           "status": "success",
-          "time_seconds": 3.405
+          "time_seconds": 3.492
         },
         {
           "query": "q12",
           "status": "success",
-          "time_seconds": 1.607
+          "time_seconds": 1.357
         }
       ]
     },
@@ -81,62 +81,62 @@
         {
           "query": "q1",
           "status": "success",
-          "time_seconds": 0.272
+          "time_seconds": 0.331
         },
         {
           "query": "q2",
           "status": "success",
-          "time_seconds": 0.312
+          "time_seconds": 0.357
         },
         {
           "query": "q3",
           "status": "success",
-          "time_seconds": 0.273
+          "time_seconds": 0.324
         },
         {
           "query": "q4",
           "status": "success",
-          "time_seconds": 0.971
+          "time_seconds": 1.054
         },
         {
           "query": "q5",
           "status": "success",
-          "time_seconds": 4.859
+          "time_seconds": 4.11
         },
         {
           "query": "q6",
           "status": "success",
-          "time_seconds": 1.496
+          "time_seconds": 1.375
         },
         {
           "query": "q7",
           "status": "success",
-          "time_seconds": 0.905
+          "time_seconds": 0.914
         },
         {
           "query": "q8",
           "status": "success",
-          "time_seconds": 0.456
+          "time_seconds": 0.476
         },
         {
           "query": "q9",
           "status": "success",
-          "time_seconds": 0.03
+          "time_seconds": 0.031
         },
         {
           "query": "q10",
           "status": "success",
-          "time_seconds": 8.004
+          "time_seconds": 8.286
         },
         {
           "query": "q11",
           "status": "success",
-          "time_seconds": 14.316
+          "time_seconds": 14.577
         },
         {
           "query": "q12",
           "status": "success",
-          "time_seconds": 19.155
+          "time_seconds": 15.721
         }
       ]
     },
@@ -543,5 +543,5 @@
       "version": "0.4.1"
     }
   ],
-  "notes": "chgeos measured 2026-10-04 via scripts/bench_sf.py (5 runs, avg) at CH d0c96a2e6aa on an idle machine. DuckDB 1.5.6, SedonaDB 0.4.1, PyCanopy 0.4.1 (polars 1.44.2) re-measured 2026-10-04/05 straight after chgeos on the same box and split parquet files via sedona-spatialbench benchmark/run_benchmark.py, 5 runs avg, 120 s timeout."
+  "notes": "chgeos measured 2026-12-20 via scripts/bench_sf.py (5 runs, avg) at CH 15e4b685ff3 with wasmtime 92412ac75b (51.0.1, interrupt pages), chgeos 7805a5b. DuckDB 1.5.6, SedonaDB 0.4.1, PyCanopy 0.4.1 (polars 1.44.2) re-measured 2026-10-04/05 straight after an earlier chgeos run on the same box and split parquet files via sedona-spatialbench benchmark/run_benchmark.py, 5 runs avg, 120 s timeout."
 }
