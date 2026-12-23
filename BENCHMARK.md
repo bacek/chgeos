@@ -6,12 +6,12 @@ Sedona (SedonaDB) and PyCanopy on the spatial benchmark suite.
 **Hardware:** AMD Ryzen 9 5900X, 128 GB RAM  
 **Dataset:** synthetic taxi trip data from https://github.com/apache/sedona-spatialbench — SF1 = 6M trips, SF10 = 60M trips  
 **Timeout:** 120 s (all engines)  
-**chgeos version:** 2026-12-20 (CH `15e4b685ff3` with wasmtime `92412ac75b`, chgeos `7805a5b`)  
+**chgeos version:** 2026-12-24 (CH `1fcdd61d931` with wasmtime `e773e49913`, chgeos `3699be3`)  
 **DuckDB version:** 1.5.6  
 **SedonaDB version:** 0.4.1  
 **PyCanopy version:** 0.4.1 (Polars 1.44.2)  
 **Competitors measured:** 2026-10-04/05, same box and split Parquet files, via sedona-spatialbench `run_benchmark.py`, on an otherwise idle machine  
-**Runs:** 5 per query (average reported)  
+**Runs:** 5 per query (average reported); chgeos after one warm-up run  
 **Winner:** fastest engine; margins under 5% are reported as a tie
 
 ---
@@ -20,18 +20,18 @@ Sedona (SedonaDB) and PyCanopy on the spatial benchmark suite.
 
 | Query | Description                        | chgeos   | DuckDB   | Sedona  | PyCanopy | Winner   |
 |-------|------------------------------------|----------|----------|---------|----------|----------|
-| Q1    | Point-in-radius filter             | 0.05 s   | 0.12 s   | 0.15 s  | 0.28 s   | chgeos   |
+| Q1    | Point-in-radius filter             | 0.06 s   | 0.12 s   | 0.15 s  | 0.28 s   | chgeos   |
 | Q2    | Count trips in county polygon      | 0.06 s   | 0.18 s   | 0.68 s  | 0.23 s   | chgeos   |
 | Q3    | Monthly stats in bbox+buffer       | 0.05 s   | 0.17 s   | 0.28 s  | 0.29 s   | chgeos   |
-| Q4    | Zone distribution (top-1000 tips)  | 0.71 s   | 0.66 s   | 0.72 s  | 1.48 s   | DuckDB   |
-| Q5    | Convex hull area per customer/month| 0.37 s   | 0.67 s   | 2.63 s  | 0.74 s   | chgeos   |
-| Q6    | Zone stats for bbox-intersect zones| 0.27 s   | 0.83 s   | 0.70 s  | 1.50 s   | chgeos   |
+| Q4    | Zone distribution (top-1000 tips)  | 0.73 s   | 0.66 s   | 0.72 s  | 1.48 s   | DuckDB   |
+| Q5    | Convex hull area per customer/month| 0.36 s   | 0.67 s   | 2.63 s  | 0.74 s   | chgeos   |
+| Q6    | Zone stats for bbox-intersect zones| 0.25 s   | 0.83 s   | 0.70 s  | 1.50 s   | chgeos   |
 | Q7    | Detour ratio (all trips)           | 0.12 s   | 0.27 s   | 0.53 s  | 0.53 s   | chgeos   |
 | Q8    | Nearby pickups per building        | 0.04 s   | 0.45 s   | 0.16 s  | 0.27 s   | chgeos   |
-| Q9    | Building conflation via IoU        | 0.02 s   | 0.03 s   | 0.03 s  | 0.03 s   | chgeos   |
-| Q10   | Zone avg duration/distance         | 1.82 s   | 103.21 s | 2.44 s  | 2.20 s   | chgeos   |
-| Q11   | Cross-zone trip count              | 3.49 s   | TIMEOUT  | 3.99 s  | 2.47 s   | PyCanopy |
-| Q12   | 5 nearest buildings per trip (kNN) | 1.36 s   | TIMEOUT  | 3.19 s  | 1.74 s   | chgeos   |
+| Q9    | Building conflation via IoU        | 0.01 s   | 0.03 s   | 0.03 s  | 0.03 s   | chgeos   |
+| Q10   | Zone avg duration/distance         | 1.69 s   | 103.21 s | 2.44 s  | 2.20 s   | chgeos   |
+| Q11   | Cross-zone trip count              | 3.18 s   | TIMEOUT  | 3.99 s  | 2.47 s   | PyCanopy |
+| Q12   | 5 nearest buildings per trip (kNN) | 1.33 s   | TIMEOUT  | 3.19 s  | 1.74 s   | chgeos   |
 
 SF1 wins: chgeos 10, DuckDB 1, Sedona 0, PyCanopy 1, ties 0.
 
@@ -52,32 +52,32 @@ result (see the Q7 note).
 
 | Query | Description                        | chgeos    | DuckDB   | Sedona   | PyCanopy | Winner   |
 |-------|------------------------------------|-----------|----------|----------|----------|----------|
-| Q1    | Point-in-radius filter             | 0.33 s    | 0.32 s   | 0.62 s   | 2.23 s   | Tie      |
-| Q2    | Count trips in county polygon      | 0.36 s    | 0.47 s   | 1.36 s   | 2.02 s   | chgeos   |
-| Q3    | Monthly stats in bbox+buffer       | 0.32 s    | 0.44 s   | 1.04 s   | 2.89 s   | chgeos   |
-| Q4    | Zone distribution (top-1000 tips)  | 1.05 s    | 1.02 s   | 1.77 s   | 5.39 s   | Tie      |
-| Q5    | Convex hull area per customer/month| 4.11 s    | 6.54 s   | 20.87 s  | 8.63 s   | chgeos   |
+| Q1    | Point-in-radius filter             | 0.30 s    | 0.32 s   | 0.62 s   | 2.23 s   | chgeos   |
+| Q2    | Count trips in county polygon      | 0.32 s    | 0.47 s   | 1.36 s   | 2.02 s   | chgeos   |
+| Q3    | Monthly stats in bbox+buffer       | 0.30 s    | 0.44 s   | 1.04 s   | 2.89 s   | chgeos   |
+| Q4    | Zone distribution (top-1000 tips)  | 1.02 s    | 1.02 s   | 1.77 s   | 5.39 s   | Tie      |
+| Q5    | Convex hull area per customer/month| 4.18 s    | 6.54 s   | 20.87 s  | 8.63 s   | chgeos   |
 | Q6    | Zone stats for bbox-intersect zones| 1.38 s    | 1.51 s   | 2.05 s   | 6.37 s   | chgeos   |
-| Q7    | Detour ratio (all trips)           | 0.91 s    | 0.81 s   | 1.92 s   | 7.07 s   | DuckDB   |
-| Q8    | Nearby pickups per building        | 0.48 s    | 1.50 s   | 1.37 s   | 3.32 s   | chgeos   |
+| Q7    | Detour ratio (all trips)           | 0.93 s    | 0.81 s   | 1.92 s   | 7.07 s   | DuckDB   |
+| Q8    | Nearby pickups per building        | 0.43 s    | 1.50 s   | 1.37 s   | 3.32 s   | chgeos   |
 | Q9    | Building conflation via IoU        | 0.03 s    | 0.13 s   | 0.05 s   | 0.06 s   | chgeos   |
-| Q10   | Zone avg duration/distance         | 8.29 s    | TIMEOUT  | 14.32 s  | 21.09 s  | chgeos   |
-| Q11   | Cross-zone trip count              | 14.58 s   | TIMEOUT  | 29.98 s  | 15.86 s  | chgeos   |
-| Q12   | 5 nearest buildings per trip (kNN) | 15.72 s   | TIMEOUT  | 36.37 s  | 19.45 s  | chgeos   |
+| Q10   | Zone avg duration/distance         | 8.46 s    | TIMEOUT  | 14.32 s  | 21.09 s  | chgeos   |
+| Q11   | Cross-zone trip count              | 15.27 s   | TIMEOUT  | 29.98 s  | 15.86 s  | Tie      |
+| Q12   | 5 nearest buildings per trip (kNN) | 16.64 s   | TIMEOUT  | 36.37 s  | 19.45 s  | chgeos   |
 
 SF10 wins: chgeos 9, DuckDB 1, Sedona 0, PyCanopy 0, ties 2.
 
-We measured chgeos on 2026-12-20, with 5 runs for each query. All 12 queries return the correct
+We measured chgeos on 2026-12-24, with 5 runs for each query after one warm-up run. All 12 queries return the correct
 answers at both scales. We measured the other engines on 2026-10-04 and 2026-10-05 on an idle
 machine, with 5 runs for each query and a 120 s timeout. We did not measure them again in
 December.
 
-This chgeos version uses Wasmtime 51 with interrupt pages. ClickHouse must be able to stop a WASM
-function that runs for too long, so the WASM code checks for a stop request at each function
-entry and loop iteration. With interrupt pages, this check is one load from memory. Before, the
-code compared a counter (an epoch) with a limit. In an interleaved test of all 12 queries at
-SF10, interrupt pages made the total time about 2% shorter than epochs. Q12 gained the most,
-about 4%.
+This chgeos version uses Wasmtime 51.0.1 with a patch from
+[wasmtime#15507](https://github.com/bytecodealliance/wasmtime/pull/15507). ClickHouse must be
+able to stop a WASM function that runs for too long, so the WASM code checks for a stop request at
+each function entry and loop iteration. With the patch, the call that handles a stop request keeps
+all registers. Thus the compiler does not have to save them around each check. We did not measure
+the effect of this patch alone.
 
 Q10 to Q12 became faster between 2026-10-04 and 2026-10-05. At SF10, Q10 went from 14.1 s to
 8.0 s, Q11 from 25.7 s to 14.3 s, and Q12 from 32.5 s to 19.2 s. There are two changes:
@@ -112,7 +112,7 @@ points where the numbers before and after are not directly comparable:
 Both queries read the full zone file, which is the same file at every scale. Most of their time
 goes to reading Parquet, not to spatial work. Thus the three fastest engines finish close
 together on Q4 at SF1, and chgeos and DuckDB finish close together on both queries at SF10. The
-exception is Q6 at SF1, where chgeos is now much faster (0.27 s against 0.63 s in October).
+exception is Q6 at SF1, where chgeos is now much faster (0.25 s against 0.63 s in October).
 
 ### Q5 (convex hull for each customer)
 
@@ -133,7 +133,7 @@ and Sedona users write.
 The query computes `st_length(st_makeline(...))` for every trip. It has no join. chgeos joins
 the two functions into one WASM call, and works on plain coordinate arrays. It does not build a
 GEOS geometry for each row. chgeos is the fastest engine at SF1. DuckDB is faster at SF10
-(0.81 s against 0.91 s). DuckDB reads the points directly from the Parquet bytes, but chgeos
+(0.81 s against 0.93 s). DuckDB reads the points directly from the Parquet bytes, but chgeos
 still parses each WKB value one time.
 
 ### Q9 (building IoU)
@@ -151,8 +151,8 @@ chgeos is the fastest engine at both scales. DuckDB stops at the timeout at SF10
 chgeos uses the same plan as PyCanopy (`bench/spatial_bench/queries/q11.py`). One spatial join
 finds the pickup zone, a second join finds the dropoff zone, and the results are matched on
 `t_tripkey`. The spatialbench SQL puts the second join inside the first. The answer is the
-same. PyCanopy is faster at SF1 (2.47 s against 3.49 s). chgeos is faster at SF10. DuckDB stops
-at the timeout.
+same. PyCanopy is faster at SF1 (2.47 s against 3.18 s). The two engines tie at SF10. DuckDB
+stops at the timeout.
 
 ### Q12 (kNN)
 
