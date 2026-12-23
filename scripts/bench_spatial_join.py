@@ -12,8 +12,8 @@ the queries were matched to blog posts by dataset and row count:
   S4  H3 cells x countries                      no post found; cells are synthetic
 
 S1 and S3 compute the point inside the ON clause, as the posts do. ClickHouse
-plans that as a cross join with a filter. S1b and S3b compute it in a subquery,
-which lets ClickHouse use SpatialRTreeJoin; the results are the same.
+builds that still have SpatialRTreeJoin plan this as a cross join with a filter
+and time out; the spatial join index that replaced it handles computed keys.
 
 Datasets are a newer snapshot than the issue used, so times are not comparable
 with the ones quoted there.
@@ -60,12 +60,6 @@ SELECT g.id, count(*) AS num_points
  JOIN {geofabrik} g ON st_contains(g.geom, {make_point}((l.xmin + l.xmax) / 2, (l.ymin + l.ymax) / 2))
  GROUP BY g.id
  ORDER BY g.id""",
-    "S1b": """\
-SELECT g.id, count(*) AS num_points
- FROM (SELECT {make_point}((xmin + xmax) / 2, (ymin + ymax) / 2) AS geom FROM {land_cover}) l
- JOIN {geofabrik} g ON st_contains(g.geom, l.geom)
- GROUP BY g.id
- ORDER BY g.id""",
     "S2": """\
 SELECT DISTINCT g.id AS region, b.id AS building_file
  FROM {geofabrik} g
@@ -75,11 +69,6 @@ SELECT DISTINCT g.id AS region, b.id AS building_file
 SELECT DISTINCT f.id AS footprint, d.country AS country
  FROM {divisions} d
  JOIN {footprints} f ON st_intersects({make_point}(d.xmin, d.ymin), f.geom)
- ORDER BY footprint, country""",
-    "S3b": """\
-SELECT DISTINCT f.id AS footprint, d.country AS country
- FROM (SELECT country, {make_point}(xmin, ymin) AS geom FROM {divisions}) d
- JOIN {footprints} f ON st_intersects(d.geom, f.geom)
  ORDER BY footprint, country""",
     "S4": """\
 SELECT h.id AS cell, c.id AS country
@@ -208,14 +197,13 @@ def parse_args():
     p.add_argument("--port", type=int, default=int(os.environ.get("CH_PORT", 19000)))
     p.add_argument("--timeout", type=int, default=int(os.environ.get("BENCH_TIMEOUT", 120)))
     p.add_argument("--runs", type=int, default=int(os.environ.get("BENCH_RUNS", 5)))
-    p.add_argument("--queries", default=",".join(QUERIES), help="comma-separated, e.g. S1b,S3b")
+    p.add_argument("--queries", default=",".join(QUERIES), help="comma-separated, e.g. S1,S3")
     p.add_argument("--settings", help="extra ClickHouse settings, e.g. \"max_threads=8\"")
     p.add_argument("--json", metavar="FILE", help="append results to FILE as a JSON line")
     p.add_argument("--verify", action="store_true", help="compare results with DuckDB instead of timing")
     args = p.parse_args()
 
-    names = {q.upper(): q for q in QUERIES}
-    args.queries = [names.get(q.strip().upper(), q.strip()) for q in args.queries.split(",")]
+    args.queries = [q.strip().upper() for q in args.queries.split(",")]
     args.engines = list(ENGINES) if args.engine == "both" else [args.engine]
     if unknown := set(args.queries) - set(QUERIES):
         p.error(f"unknown queries: {', '.join(sorted(unknown))}")
