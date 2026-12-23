@@ -76,8 +76,25 @@ This chgeos version uses Wasmtime 51.0.1 with a patch from
 [wasmtime#15507](https://github.com/bytecodealliance/wasmtime/pull/15507). ClickHouse must be
 able to stop a WASM function that runs for too long, so the WASM code checks for a stop request at
 each function entry and loop iteration. With the patch, the call that handles a stop request keeps
-all registers. Thus the compiler does not have to save them around each check. We did not measure
-the effect of this patch alone.
+all registers. Thus the compiler does not have to save them around each check.
+
+This version also has a new spatial join. It keeps an R-tree inside the block nested loop join of
+ClickHouse, and it replaces the separate `SpatialRTreeJoin`. On 2026-12-24 we compared three
+December builds in 8 interleaved rounds. The table shows the median times:
+
+| Query    | Old join, Wasmtime 50 | Old join, Wasmtime 51 | New join, Wasmtime 51 |
+|----------|-----------------------|-----------------------|-----------------------|
+| Q4 SF1   | 0.68 s                | 0.68 s                | 0.66 s                |
+| Q4 SF10  | 0.98 s                | 0.98 s                | 0.97 s                |
+| Q10 SF10 | 8.40 s                | 8.23 s                | 7.94 s                |
+| Q11 SF10 | 15.16 s               | 14.83 s               | 14.61 s               |
+
+The new join makes Q10 about 5% faster and Q4 at SF1 about 3% faster. The other differences are
+too small to be sure. The builds also differ in other ClickHouse changes from the same weeks.
+
+Times also change between sessions. The same build ran Q4 at SF1 in 0.73 s for the main table and
+in 0.66 s in this test. Thus a difference of less than about 10% between two dates does not show
+that chgeos became faster or slower.
 
 Q10 to Q12 became faster between 2026-10-04 and 2026-10-05. At SF10, Q10 went from 14.1 s to
 8.0 s, Q11 from 25.7 s to 14.3 s, and Q12 from 32.5 s to 19.2 s. There are two changes:
