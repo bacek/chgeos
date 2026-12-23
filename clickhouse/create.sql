@@ -1,10 +1,14 @@
 -- chgeos: PostGIS-compatible spatial functions backed by GEOS
--- All functions use ABI BUFFERED_V1.
--- Scalar functions use RowBinary serialization (lower overhead than MsgPack for
--- raw WKB blobs and fixed-width scalars).  Exceptions noted inline.
+-- Each function exists once per wire format; scripts/bench_sf.py --wire-protocol picks one:
+--   bare name  ABI COLUMNAR_V1 (wire `col`, the default)
+--   _cb        ABI BUFFERED_V1, serialization_format = 'ColumnBinary'
+--   _buffers   ABI BUFFERED_V1, serialization_format = 'Buffers'
+--   _mp        ABI BUFFERED_V1, RowBinary for most (lower overhead than MsgPack for raw WKB
+--              blobs and fixed-width scalars), MsgPack where no format is set
+-- One bare-named helper, st_intersects_extent_rb, uses ABI BUFFERED_V1 with RowBinary.
 --
--- Load module first:
---   clickhouse client -q "INSERT INTO system.webassembly_modules (name, code) VALUES ('chgeos', file('/path/to/chgeos.wasm'))"
+-- Load module first (file() would read on the server, so pass the bytes on stdin):
+--   clickhouse client -q "INSERT INTO system.webassembly_modules (name, code) SELECT 'chgeos', code FROM input('code String') FORMAT RawBLOB" < /path/to/chgeos.wasm
 -- Every function sets webassembly_udf_enable_fuel = 0: fuel metering adds a counter update to
 -- every basic block of the guest (~15% of guest instructions on GEOS calls). Calls stay
 -- cancellable through epoch interruption (KILL QUERY, max_execution_time).
